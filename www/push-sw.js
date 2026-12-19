@@ -12,6 +12,7 @@ const IDB_NAME = 'double-timer-db';
 const IDB_STORE = 'state';
 const IDB_KEY = 'current';
 const CLIENT_ID_KEY = 'clientId';
+const IDB_PREFS_KEY = 'prefs';
 
 function durationForLevel(level) {
   return level <= 1 ? 120 : (level - 1) * 300;
@@ -82,25 +83,48 @@ self.addEventListener('push', (event) => {
   const isPrompt = kind === 'level_complete';
   const actions = Array.isArray(payload.actions) ? payload.actions : [];
 
-  const options = {
-    body: payload.body || '',
-    icon: '/pwa-192x192.png',
-    badge: '/pwa-192x192.png',
-    tag: payload.tag || 'double-timer-alert',
-    renotify: true,
-    requireInteraction: Boolean(payload.requireInteraction ?? isPrompt),
-    vibrate: isPrompt ? [260, 100, 260, 100, 360] : [180, 80, 180],
-    data: {
-      kind,
-      level: payload.level,
-      nextLevel: payload.nextLevel,
-      promptDeadlineMs: payload.promptDeadlineMs,
-      url: '/',
-    },
-    actions,
-  };
+  event.waitUntil(
+    (async () => {
+      const prefs = await idbGet(IDB_PREFS_KEY);
+      const vibrateEnabled =
+        payload.vibrateEnabled !== false && (!prefs || prefs.vibrateEnabled !== false);
 
-  event.waitUntil(self.registration.showNotification(title, options));
+      let vibratePattern;
+      if (vibrateEnabled) {
+        if (Array.isArray(payload.vibrate) && payload.vibrate.length > 0) {
+          vibratePattern = payload.vibrate;
+        } else if (kind === 'level_complete') {
+          vibratePattern = [300, 120, 300, 120, 420];
+        } else if (kind === 'prompt_expired') {
+          vibratePattern = [400, 150, 400];
+        } else if (kind === 'test') {
+          vibratePattern = [200, 100, 200];
+        } else {
+          vibratePattern = [180, 80, 180];
+        }
+      }
+
+      const options = {
+        body: payload.body || '',
+        icon: '/pwa-192x192.png',
+        badge: '/pwa-192x192.png',
+        tag: payload.tag || 'double-timer-alert',
+        renotify: true,
+        requireInteraction: Boolean(payload.requireInteraction ?? isPrompt),
+        ...(vibratePattern ? { vibrate: vibratePattern } : {}),
+        data: {
+          kind,
+          level: payload.level,
+          nextLevel: payload.nextLevel,
+          promptDeadlineMs: payload.promptDeadlineMs,
+          url: '/',
+        },
+        actions,
+      };
+
+      await self.registration.showNotification(title, options);
+    })()
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
@@ -148,6 +172,7 @@ self.addEventListener('notificationclick', (event) => {
         });
 
         if (clientId) {
+          const prefs = await idbGet(IDB_PREFS_KEY);
           fetch('/api/push/schedule', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -158,6 +183,7 @@ self.addEventListener('notificationclick', (event) => {
               promptWindowSec: 15,
               mode: 'level',
               breakMinutes: null,
+              vibrateEnabled: !prefs || prefs.vibrateEnabled !== false,
             }),
           }).catch(() => {});
         }
@@ -210,6 +236,7 @@ self.addEventListener('notificationclick', (event) => {
         });
 
         if (clientId) {
+          const prefs = await idbGet(IDB_PREFS_KEY);
           fetch('/api/push/schedule', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -220,6 +247,7 @@ self.addEventListener('notificationclick', (event) => {
               promptWindowSec: 15,
               mode: 'break',
               breakMinutes: minutes,
+              vibrateEnabled: !prefs || prefs.vibrateEnabled !== false,
             }),
           }).catch(() => {});
         }

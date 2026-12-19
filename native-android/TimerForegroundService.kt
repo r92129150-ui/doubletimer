@@ -91,6 +91,7 @@ class TimerForegroundService : Service() {
             ).apply {
                 description = "Alerts when a level finishes or the 15-second prompt expires"
                 enableVibration(true)
+                vibrationPattern = longArrayOf(0, 300, 120, 300, 120, 420)
             }
 
             nm.createNotificationChannel(ongoing)
