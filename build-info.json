@@ -1,0 +1,12 @@
+{
+  "version": "1.1.0",
+  "builtAt": "2026-12-19T07:09:54.378Z",
+  "hasDistBundle": true,
+  "nativeBridge": "DoubleTimerNativePlugin.java",
+  "features": [
+    "4 end-of-level options (Continue, 5m/10m/15m breaks)",
+    "Background vibration channels & toggle sync",
+    "History & stats with break breakdown and CSV export",
+    "Java TimerForegroundService + AlarmManager (no Kotlin plugin needed)"
+  ]
+}

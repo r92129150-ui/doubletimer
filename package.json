@@ -1,8 +1,8 @@
 {
   "name": "double-timer-android",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Double Timer Android APK project with background foreground service and push notifications",
+  "description": "Double Timer Android APK project with native foreground service, vibration channels, breaks, and offline bundle",
   "scripts": {
     "build": "echo \"Static web bundle ready in www/\"",
     "cap:sync": "npx cap sync android",
@@ -12,9 +12,7 @@
   "dependencies": {
     "@capacitor/android": "^6.1.2",
     "@capacitor/app": "^6.0.1",
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/local-notifications": "^6.1.0",
-    "@capacitor/push-notifications": "^6.0.2"
+    "@capacitor/core": "^6.1.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2"

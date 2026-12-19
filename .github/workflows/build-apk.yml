@@ -33,12 +33,11 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Copy custom background service and manifest
+      - name: Copy native background service, bridge plugin, and manifest
         run: |
           cp native-android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           mkdir -p android/app/src/main/java/com/doubletimer/app
-          cp native-android/TimerForegroundService.kt android/app/src/main/java/com/doubletimer/app/
-          cp native-android/NotificationActionReceiver.kt android/app/src/main/java/com/doubletimer/app/
+          cp native-android/*.java android/app/src/main/java/com/doubletimer/app/
 
       - name: Build Debug APK
         working-directory: android

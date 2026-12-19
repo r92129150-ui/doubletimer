@@ -1,33 +1,34 @@
-# Double Timer — Android APK Project
+# Double Timer — Android APK Project (v1.1)
 
-This package turns **Double Timer** into a standalone Android APK with:
-- Exact background countdown using Android `TimerForegroundService` & `AlarmManager`
-- 15-second confirmation push notification with **YES — Continue** and **Pause** action buttons
+This package builds **Double Timer** into a standalone Android APK with:
+- Exact background countdown via native Java `TimerForegroundService` & `AlarmManager` (compiles directly with Capacitor 6 — no Kotlin Gradle plugin needed)
+- **Native Capacitor bridge** (`DoubleTimerNativePlugin.java`) connecting the web UI to Android foreground notifications, vibration channels, and notification action buttons
+- **4 end-of-level options**: `YES — Continue to next level`, `5m Break`, `10m Break`, and `15m Break`
+- **Vibration pulse** toggle backed by separate Android notification channels (vibrating vs. silent) + `Vibrator` API
+- **History & Statistics** tracking both focus levels and break counts with CSV export
 - Offline self-contained web bundle inside `www/`
+- Check `build-info.json` inside this ZIP to confirm the exact build timestamp
 
-## Option 1: Build APK in the Cloud (No Android Studio needed)
-1. Create a new repository on GitHub and upload all files from this ZIP.
-2. Open the **Actions** tab in your GitHub repository.
-3. Run **Build Double Timer APK** — in ~2 minutes download **DoubleTimer-debug-apk** (`app-debug.apk`) and install it on your Android phone.
+## Updating an existing GitHub repository
+GitHub does **not** auto-sync from the web app. To get the latest APK:
+1. Unzip this file and **replace all files** in your GitHub repo (especially `www/`, `native-android/`, `package.json`, and `.github/workflows/build-apk.yml`).
+2. Commit and push to `main` (or `master`).
+3. Open the **Actions** tab → run **Build Double Timer APK** → download the new **DoubleTimer-debug-apk** artifact (`app-debug.apk`).
 
-## Option 2: Build Locally with Android Studio
+## Build Locally with Android Studio
 ```bash
 npm install
 npx cap add android
+npx cap sync android
 cp native-android/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
 mkdir -p android/app/src/main/java/com/doubletimer/app
-cp native-android/*.kt android/app/src/main/java/com/doubletimer/app/
-npx cap sync android
+cp native-android/*.java android/app/src/main/java/com/doubletimer/app/
 cd android && ./gradlew assembleDebug
 ```
-Your compiled APK will be at:
-`android/app/build/outputs/apk/debug/app-debug.apk`
-
-## Instant Alternative (WebAPK — No Build Step)
-You can also open the live Double Timer web app in **Chrome on Android**, tap **Install App** (or Chrome menu → **Add to Home screen / Install app**). Android installs it as a standalone **WebAPK** with offline caching and real background Web Push notifications.
+Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
 ## Permissions Included
-- `POST_NOTIFICATIONS` (Android 13+ notification alerts)
+- `POST_NOTIFICATIONS` (Android 13+ alerts)
 - `FOREGROUND_SERVICE` & `FOREGROUND_SERVICE_SPECIAL_USE` (keeps countdown alive in background)
-- `SCHEDULE_EXACT_ALARM` & `USE_EXACT_ALARM` (precise level completion trigger)
+- `SCHEDULE_EXACT_ALARM` & `USE_EXACT_ALARM` (precise level/break completion triggers)
 - `WAKE_LOCK` & `VIBRATE` (reliable wakeup + haptic pulse)

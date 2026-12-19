@@ -43,7 +43,7 @@
                 android:value="Exact progressive interval timer countdown and 15-second confirmation alarm" />
         </service>
 
-        <!-- Handles YES — Continue and Pause actions directly from Android notifications -->
+        <!-- Handles YES, 5m Break, and Pause actions directly from Android notifications -->
         <receiver
             android:name=".NotificationActionReceiver"
             android:enabled="true"
