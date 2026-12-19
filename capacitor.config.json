@@ -1,0 +1,14 @@
+{
+  "appId": "com.doubletimer.app",
+  "appName": "Double Timer",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_timer",
+      "iconColor": "#36c98f"
+    }
+  }
+}
